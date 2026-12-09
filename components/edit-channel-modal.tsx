@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react"
 import { Channel, Show } from "@/lib/tv-data"
+import { uploadFile } from "@/lib/upload-client"
 import { cn } from "@/lib/utils"
 import { X, Trash, Plus, Check, Edit2, Save, Play, AlertCircle, ExternalLink, Upload, Loader2, Lock, Radio } from "lucide-react"
 
@@ -106,17 +107,9 @@ export function EditChannelModal({ channel, onSave, onClose }: EditChannelModalP
   const handleFileUpload = async (file: File) => {
     setUploading(true)
     try {
-      const formData = new FormData()
-      formData.append('file', file)
-      const res = await fetch('/api/upload', { method: 'POST', body: formData })
-      const data = await res.json()
-      if (data.url) {
-        setEditVideoUrl(data.url)
-      } else {
-        alert('Upload failed: ' + (data.error || 'unknown error'))
-      }
+      setEditVideoUrl(await uploadFile(file))
     } catch (err) {
-      alert('Upload failed. The file may be too large.')
+      alert(err instanceof Error ? err.message : 'Upload failed.')
     } finally {
       setUploading(false)
     }

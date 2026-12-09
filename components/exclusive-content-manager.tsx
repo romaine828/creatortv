@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { Star, Plus, Trash, Edit2, Save, X, Upload, Loader2, ExternalLink } from "lucide-react"
+import { uploadFile } from "@/lib/upload-client"
 
 interface ExclusiveItem {
   id: string
@@ -51,14 +52,9 @@ export function ExclusiveContentManager() {
   const handleFileUpload = async (file: File) => {
     setUploading(true)
     try {
-      const formData = new FormData()
-      formData.append('file', file)
-      const res = await fetch('/api/upload', { method: 'POST', body: formData })
-      const data = await res.json()
-      if (data.url) setUrl(data.url)
-      else alert('Upload failed: ' + (data.error || 'unknown error'))
-    } catch {
-      alert('Upload failed.')
+      setUrl(await uploadFile(file))
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Upload failed.')
     } finally {
       setUploading(false)
     }

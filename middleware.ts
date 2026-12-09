@@ -9,7 +9,7 @@ function apiNeedsAdmin(path: string, method: string): boolean {
   const m = method.toUpperCase()
   const isWrite = m !== 'GET' && m !== 'HEAD' && m !== 'OPTIONS'
   if (path.startsWith('/api/admin')) return false            // login / logout / me
-  if (path === '/api/upload') return true                    // file uploads
+  if (path === '/api/upload' || path === '/api/upload-url') return true // file uploads
   if (path === '/api/subscribers') return m !== 'POST'       // visitors may subscribe; only the owner reads the list
   if (path === '/api/affiliates') return true                // full affiliate list
   if (path === '/api/affiliates/action' || path === '/api/affiliates/payout') return true
